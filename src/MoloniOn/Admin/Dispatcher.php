@@ -38,6 +38,9 @@ class Dispatcher
     /** Dashboard pages the router will render (each maps to templates/<page>.php + pageData). */
     private const PAGES = ['orders', 'documents', 'discarded', 'config', 'tools', 'logs'];
 
+    /** Read-only ops a plain link may run; every other op needs a CSRF-checked POST. */
+    private const LINK_OPS = ['downloadPdf', 'openDocument'];
+
     private Container $container;
 
     /** @var array<string,mixed> */
@@ -71,9 +74,12 @@ class Dispatcher
         $action = $this->request->query('action');
         $op = $this->request->request('op');
 
-        // Reject forged POSTs (state-changing operations are always POST).
+        // Every POST must carry a valid token; without a POST only the read-only
+        // ops may run, so a new op is protected unless it is listed as a link.
         if ($this->request->isPost()) {
             $this->verifyCsrf();
+        } elseif (!in_array($op, self::LINK_OPS, true)) {
+            $op = '';
         }
 
         $authenticated = false;

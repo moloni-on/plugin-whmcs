@@ -587,7 +587,8 @@ See the hook table in [CLAUDE.md](CLAUDE.md) for the full list and payloads.
 3. **WHMCS Integration**
    - Verify admin session before operations
    - Check addon permissions
-   - CSRF tokens on forms (WHMCS native)
+   - State-changing actions run only by POST with a valid CSRF token (WHMCS native); only the read-only
+     `openDocument` / `downloadPdf` actions can be plain links (`Dispatcher::LINK_OPS`)
 
 4. **Input Validation**
    - Validate order IDs before processing
@@ -674,5 +675,5 @@ See the hook table in [CLAUDE.md](CLAUDE.md) for the full list and payloads.
 
 ---
 
-**Version:** 1.0.0  
+**Version:** 1.0.8  
 **Last Updated:** July 2, 2026

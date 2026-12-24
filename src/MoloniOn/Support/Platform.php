@@ -13,7 +13,7 @@ namespace MoloniOn\Support;
 final class Platform
 {
     /** Module version. Single source of truth; also used to cache-bust assets. */
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.8';
 
     /** GraphQL API base (also the OAuth grant/authorize host). */
     public const API_URL = 'https://api.molonion.pt/v1';
