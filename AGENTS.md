@@ -89,7 +89,7 @@ replacement (non-empty) to override, or `null` to leave it unchanged.
 - **i18n**: no hardcoded UI strings — use `lang/en.php` and `lang/pt.php` (the module's own translation tables, keyed arrays consumed by `Support\Lang`). Portuguese addresses the user in the second person, informal ("tu"); system action results use neutral/passive phrasing (e.g. "Configurações guardadas.").
   - **UI-locale detection**: which of `en`/`pt` renders is decided by `Lang::boot(Whmcs::adminLanguage())` in `Dispatcher::dispatch()`. `Whmcs::adminLanguage()` returns the admin's language name from `tbladmins` (falling back to the system default in `tblconfiguration`); `Lang::boot()` maps it to `pt`/`en` via `isPortuguese()`, which matches the `portug` stem or a `pt` prefix. This deliberately tolerates non-standard WHMCS language slugs seen in the wild — e.g. `portugues` (no trailing "e"), `português`, `portuguese-pt` — since the exact name varies per install. (WHMCS's own `$vars['_lang']`/`$_ADDONLANG` marker mechanism was tried and rejected: it depends on shipping a file named for each possible admin-language slug, which breaks on custom slugs like `portugues`. See journals 043–045.) Adding a new UI language means adding a `lang/<code>.php` table and extending `isPortuguese()`-style detection.
 - **Logging**: log all errors via `LogService`; no silent failures. Bulk operations continue past individual failures.
-- **Security**: API key in Authorization header (never query string); HTTPS only; validate order IDs and document types; rely on WHMCS CSRF tokens.
+- **Security**: API key in Authorization header (never query string); HTTPS only; validate order IDs and document types; every state-changing `op` runs only by POST with a valid WHMCS CSRF token — `Dispatcher::dispatch()` drops any other `op` that arrives without a POST, except the read-only links in `Dispatcher::LINK_OPS` (`openDocument`, `downloadPdf`). Only add an op to that list if it changes nothing in the plugin.
 
 ## Commands
 
@@ -107,7 +107,8 @@ CI: every push/PR runs `.github/workflows/ci.yml` (phpcs + PHPUnit on PHP 7.4/8.
 `docker run --rm -v "$PWD":/app -w /app composer:2 vendor/bin/phpunit` and
 `... vendor/bin/phpcs --standard=phpcs.xml`. WHMCS classes (`WHMCS\Database\Capsule`,
 `Illuminate\*`, `add_hook`) are only present inside a real WHMCS install, so unit tests
-cover framework-independent classes (enums, Lang, GraphQL operations).
+cover framework-independent classes (enums, Lang, GraphQL operations); `DispatcherTest` runs
+the request routing against the minimal stand-ins in `tests/Stubs/`.
 
 ## Workflow notes
 
