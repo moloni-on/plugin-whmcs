@@ -457,5 +457,5 @@ For issues or questions:
 
 ---
 
-**Version:** 1.0.0  
+**Version:** 1.0.8  
 **Last Updated:** July 2, 2026
